@@ -37,8 +37,10 @@
 # include <mapnik/projection.hpp>
 #endif
 
-#define MERCATOR_WIDTH 40075016.685578488
-#define MERCATOR_OFFSET 20037508.342789244
+#define PROJECTION_WIDTH 360.0
+#define PROJECTION_HEIGHT 360.0
+#define PROJECTION_LEFT_OFFSET 180.0
+#define PROJECTION_TOP_OFFSET 90.0
 
 MetatileHandler::MetatileHandler(const std::string& tiledir, unsigned int tiledir_depth, const std::map<std::string, std::string>& stylefiles, unsigned int tilesize, double scalefactor, int buffersize, unsigned int mtrowcol, const std::string& imagetype) :
     mTileWidth(tilesize),
@@ -122,28 +124,28 @@ const NetworkResponse *MetatileHandler::handleRequest(const NetworkRequest *requ
     }
 
     unsigned int mtc = mMetaTileColumns;
-    if (mtc > fourpow[z]) mtc = fourpow[z];
+    if (mtc > twopow[z]) mtc = twopow[z];
     unsigned int mtr = mMetaTileRows;
-    if (mtr > fourpow[z]) mtr = fourpow[z];
+    if (mtr > twopow[z]) mtr = twopow[z];
 
     RenderRequest rr;
 
-    // compute render extent in epsg:3857 which the database is likely to use.
+    // compute render extent in epsg:4326 which the database is likely to use.
     // note that if the database should use something different, this will be
     // taken care of later.
 
-    rr.west = x * MERCATOR_WIDTH / twopow[z] - MERCATOR_OFFSET;
-    rr.east = (x + mtc) * MERCATOR_WIDTH / twopow[z] - MERCATOR_OFFSET;
-    rr.north = (twopow[z] - y) * MERCATOR_WIDTH / twopow[z] - MERCATOR_OFFSET;
-    rr.south = (twopow[z] - y - mtr) * MERCATOR_WIDTH / twopow[z] - MERCATOR_OFFSET;
+    rr.west = x * PROJECTION_WIDTH / twopow[z] - PROJECTION_LEFT_OFFSET;
+    rr.east = (x + mtc) * PROJECTION_WIDTH / twopow[z] - PROJECTION_LEFT_OFFSET;
+    rr.north = PROJECTION_TOP_OFFSET - y * PROJECTION_HEIGHT / twopow[z];
+    rr.south = PROJECTION_TOP_OFFSET - (y + mtr) * PROJECTION_HEIGHT / twopow[z];
     rr.scale_factor = mScaleFactor;
     rr.buffer_size = mBufferSize;
     rr.zoom = z;
 
-    // we specify the bbox in epsg:3857, and we also want our image returned
+    // we specify the bbox in epsg:4326, and we also want our image returned
     // in this projection.
-    rr.bbox_srs = 3857;
-    rr.srs = 3857;
+    rr.bbox_srs = 4326;
+    rr.srs = 4326;
 
     rr.width = mTileWidth * mtc;
     rr.height = mTileHeight * mtr;

@@ -164,14 +164,13 @@ sub lat2y
     my $zoom = shift;
     my $lat  = shift;
 
-    $lat = -85.05113 if ($lat < -85.05113);
-    $lat =  85.05113 if ($lat >  85.05113);
+    $lat = -90 if ($lat < -90);
+    $lat =  90 if ($lat >  90);
 
-    my $limit = 2 ** $zoom;
-    $lat = $lat * Math::Trig::pi / 180; # degree -> radians
-    my $y = int( ( 1 - log(Math::Trig::tan($lat) + Math::Trig::sec($lat)) / Math::Trig::pi ) / 2 * $limit );
-
-    $y = $limit-1 if ($y >= $limit); # need this so that -85.05113 comes out to max y
+    my $limit = 2 ** ($zoom-1);
+    $limit=1 if ($limit<1);
+    my $y = int( (90-$lat) / 180 * $limit );
+    $y = $limit-1 if ($y >= $limit); 
 
     return int($y / $mty) * $mty;
 }
